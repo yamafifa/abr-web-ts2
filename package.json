@@ -1,0 +1,42 @@
+{
+  "name": "abr-web-ts2",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "TZ=Asia/Tokyo next dev -H 127.0.0.1",
+    "build": "TZ=Asia/Tokyo next build",
+    "start": "TZ=Asia/Tokyo next start -H 127.0.0.1",
+    "lint": "eslint",
+    "postinstall": "prisma generate",
+    "prisma:generate": "prisma generate",
+    "test": "TZ=Asia/Tokyo vitest run",
+    "test:watch": "TZ=Asia/Tokyo vitest",
+    "download": "bash scripts/download.sh",
+    "db:schema": "prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script -o prisma/schema.sql",
+    "db:import": "tsx scripts/import-csv.mts"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-sqlite3": "12.11.1",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "22.20.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "csv-parse": "7.0.3",
+    "dotenv": "18.0.10",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "^5",
+    "vitest": "5.1.1"
+  }
+}

@@ -1,0 +1,32 @@
+-- CreateTable
+CREATE TABLE "mt_rsdtdsp_rsdt" (
+    "lg_code" TEXT NOT NULL,
+    "machiaza_id" TEXT NOT NULL,
+    "blk_id" TEXT NOT NULL,
+    "rsdt_id" TEXT NOT NULL,
+    "rsdt2_id" TEXT NOT NULL DEFAULT '',
+    "city" TEXT NOT NULL,
+    "ward" TEXT,
+    "oaza_cho" TEXT,
+    "chome" TEXT,
+    "koaza" TEXT,
+    "machiaza_dist" TEXT,
+    "blk_num" TEXT,
+    "rsdt_num" TEXT,
+    "rsdt_num2" TEXT,
+    "basic_rsdt_div" TEXT,
+    "rsdt_addr_flg" TEXT,
+    "rsdt_addr_mtd_code" TEXT,
+    "status_flg" TEXT,
+    "efct_date" TEXT,
+    "ablt_date" TEXT,
+    "src_code" TEXT,
+    "remarks" TEXT,
+    "city_fold" TEXT NOT NULL,
+    "ward_fold" TEXT NOT NULL,
+    "oaza_cho_fold" TEXT NOT NULL,
+    "chome_fold" TEXT NOT NULL,
+    "koaza_fold" TEXT NOT NULL,
+
+    PRIMARY KEY ("lg_code", "machiaza_id", "blk_id", "rsdt_id", "rsdt2_id")
+);

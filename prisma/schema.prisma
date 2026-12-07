@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// 住居表示-住居マスター（mt_rsdtdsp_rsdt）
+/// 列は abr-batch の mt_rsdtdsp_rsdt と同じ（日付は YYYY-MM-DD の文字列で持つ）。
+/// 末尾が _fold の列は検索用（fold() でそろえた値）。SQLite の LIKE は全角と半角などを同じ文字として扱わないため
+model RsdtdspRsdt {
+  lgCode          String  @map("lg_code")
+  machiazaId      String  @map("machiaza_id")
+  blkId           String  @map("blk_id")
+  rsdtId          String  @map("rsdt_id")
+  rsdt2Id         String  @default("") @map("rsdt2_id")
+  city            String
+  ward            String?
+  oazaCho         String? @map("oaza_cho")
+  chome           String?
+  koaza           String?
+  machiazaDist    String? @map("machiaza_dist")
+  blkNum          String? @map("blk_num")
+  rsdtNum         String? @map("rsdt_num")
+  rsdtNum2        String? @map("rsdt_num2")
+  basicRsdtDiv    String? @map("basic_rsdt_div")
+  rsdtAddrFlg     String? @map("rsdt_addr_flg")
+  rsdtAddrMtdCode String? @map("rsdt_addr_mtd_code")
+  statusFlg       String? @map("status_flg")
+  efctDate        String? @map("efct_date")
+  abltDate        String? @map("ablt_date")
+  srcCode         String? @map("src_code")
+  remarks         String?
+  cityFold        String  @map("city_fold")
+  wardFold        String  @map("ward_fold")
+  oazaChoFold     String  @map("oaza_cho_fold")
+  chomeFold       String  @map("chome_fold")
+  koazaFold       String  @map("koaza_fold")
+
+  @@id([lgCode, machiazaId, blkId, rsdtId, rsdt2Id])
+  @@map("mt_rsdtdsp_rsdt")
+}

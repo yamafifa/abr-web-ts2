@@ -18,7 +18,7 @@ const out = opt("--out") ?? "data/abr.db";
 const limit = Number(opt("--limit") ?? Infinity);
 
 if (!existsSync(file)) {
-  console.error(`CSV がありません: ${file}（npm run download で取ってくる）`);
+  console.error(`CSV がありません: ${file}（取り方は docs/data.md）`);
   process.exit(1);
 }
 

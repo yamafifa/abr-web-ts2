@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "2.2",
+  "description": "Deploy abr-web-ts2: check out a commit on main and run scripts/deploy.sh",
+  "parameters": {
+    "commit": {
+      "type": "String",
+      "description": "Full commit SHA on main to deploy",
+      "allowedPattern": "^[0-9a-f]{40}$"
+    }
+  },
+  "mainSteps": [{
+    "action": "aws:runShellScript",
+    "name": "deploy",
+    "inputs": {
+      "timeoutSeconds": "1800",
+      "runCommand": [
+        "set -eu",
+        "cd /home/abr/abr-web-ts2",
+        "sudo -u abr git fetch --quiet origin main",
+        "sudo -u abr git merge-base --is-ancestor {{ commit }} origin/main",
+        "sudo -u abr git checkout --quiet --detach {{ commit }}",
+        "bash scripts/deploy.sh"
+      ]
+    }
+  }]
+}

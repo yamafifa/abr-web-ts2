@@ -1,0 +1,23 @@
+# abr-web-ts2 を動かし続ける（/etc/systemd/system/abr-web-ts2.service に置く）
+[Unit]
+Description=abr-web-ts2 (Next.js)
+After=network.target
+
+[Service]
+Type=simple
+User=abr
+WorkingDirectory=/home/abr/abr-web-ts2
+Environment=NODE_ENV=production
+Environment=PATH=/opt/node/bin:/usr/local/bin:/usr/bin:/bin
+# package.json の start（TZ=Asia/Tokyo next start -H 127.0.0.1）。外からは nginx を通して開く
+ExecStart=/opt/node/bin/npm run start
+Restart=always
+RestartSec=5
+# 守り：ほかのファイルを書き換えさせない（DB は読み取り専用で開くので、書く場所は .next だけ）
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/abr/abr-web-ts2/.next
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

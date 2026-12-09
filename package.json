@@ -11,7 +11,6 @@
     "prisma:generate": "prisma generate",
     "test": "TZ=Asia/Tokyo vitest run",
     "test:watch": "TZ=Asia/Tokyo vitest",
-    "download": "bash scripts/download.sh",
     "db:schema": "prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script -o prisma/schema.sql",
     "db:import": "tsx scripts/import-csv.mts"
   },

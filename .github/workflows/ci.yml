@@ -1,9 +1,12 @@
 # push と pull request のたびに、テスト（npm test）を動かす
 # リポジトリのテストは一時ファイルの SQLite を使うので、DB の準備は要らない
+# main への push でテストが通ったときだけ、EC2 にデプロイする（くわしくは docs/deploy.md）
 name: CI
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -15,3 +18,60 @@ jobs:
           cache: npm
       - run: npm ci # 部品を入れる（postinstall で prisma generate も動く。.env は無くてよい）
       - run: npm test
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # AWS の一時的な鍵をもらうのは、この job だけ。ここでは npm の部品を入れない
+    permissions:
+      id-token: write # GitHub の身分証（OIDC トークン）をもらう
+      contents: read
+    # デプロイは1つずつ。動いている途中のものは止めない
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      # AWS 公式の action。版の番号ではなく、コミットの SHA で固定する（v6.3.2）
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-southeast-2
+          role-duration-seconds: 900 # 15 分で切れる
+      - name: SSM で EC2 にデプロイを頼み、終わるまで待つ
+        env:
+          INSTANCE_ID: ${{ vars.AWS_INSTANCE_ID }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          command_id=$(aws ssm send-command \
+            --document-name abr-web-ts2-deploy \
+            --instance-ids "$INSTANCE_ID" \
+            --parameters "commit=$COMMIT" \
+            --comment "deploy $COMMIT" \
+            --query Command.CommandId --output text)
+          echo "command id: $command_id"
+          # 最大 35 分待つ（10 秒ごと）。SSM ドキュメントのタイムアウト（30 分）より長くして、
+          # サーバーで命令が動いたまま job だけ終わる（次のデプロイと重なる）ことがないようにする
+          status=Pending
+          for _ in $(seq 1 210); do
+            sleep 10
+            # 送った直後は結果がまだ無い（InvocationDoesNotExist）。それ以外のエラーは、そのまま出して止める
+            if out=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+              --query Status --output text 2>&1); then
+              status=$out
+            elif grep -q InvocationDoesNotExist <<<"$out"; then
+              status=Pending
+            else
+              echo "$out" >&2
+              exit 1
+            fi
+            case "$status" in
+              Pending|InProgress|Delayed) continue ;;
+              *) break ;;
+            esac
+          done
+          aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text
+          echo "status: $status"
+          test "$status" = Success

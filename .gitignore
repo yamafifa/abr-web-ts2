@@ -44,5 +44,5 @@ next-env.d.ts
 # Prisma が作るクライアント
 /src/generated/
 
-# CSV と SQLite のファイル（npm run download・npm run db:import で作る）
+# CSV と SQLite のファイル（CSV は手で置く。SQLite は npm run db:import で作る。docs/data.md）
 /data/

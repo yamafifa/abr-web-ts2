@@ -32,16 +32,26 @@ ABR（アドレス・ベース・レジストリ）の住居表示-住居マス�
 
 ```bash
 npm install          # prisma generate も実行されます
-npm run download     # CSV を取ってくる（data/ に置く。約 11 MB の zip）
+# CSV をブラウザで取ってきて data/ に置く（手順は docs/data.md）
 npm run db:import    # CSV から data/abr.db を作る（約 24 秒）
 npm run dev          # http://127.0.0.1:3000
 ```
 
+- CSV（約 11 MB の zip）は、自動では取ってきません。デジタル庁のサイトからブラウザで取ってきて、手で置きます。取り方とサーバーへの置き方は [docs/data.md](docs/data.md) にあります
 - abr-batch の `data/` に CSV があれば、`npm run db:import -- ../abr-batch/data/mt_rsdtdsp_rsdt_pref13.csv` で、取り直さずに使えます
 - `npm run db:import -- --limit 1000` のように、件数を絞って作ることもできます
 - DB のファイルの場所は `.env` の `DATABASE_URL` で変えられます（書かなければ `file:./data/abr.db`）
 - 手元の PC からだけ開けるように、`127.0.0.1` で待ち受けます
 - 起動と停止の詳しいやり方は [docs/start-stop.md](docs/start-stop.md) にあります
+
+## 自動デプロイ（CD）
+
+main に push すると、GitHub Actions がテストを動かし、通ったときだけ AWS の EC2 に自動で出します。
+
+- GitHub Actions から AWS へは OIDC で入ります（15 分で切れる一時的な鍵をもらう。AWS の鍵はどこにも置いていません）
+- EC2 には SSM で「このコミットを出して」と頼み、サーバーの中で [scripts/deploy.sh](scripts/deploy.sh)（`npm ci` → `npm run build` → 動かし直す）が動きます
+- サーバーは systemd（[deploy/abr-web-ts2.service](deploy/abr-web-ts2.service)）で動かし続け、nginx（[deploy/nginx-abr-web-ts2.conf](deploy/nginx-abr-web-ts2.conf)）を通して 80 番で公開します
+- 流れ・AWS に用意したもの・守りの工夫は [docs/deploy.md](docs/deploy.md) にあります
 
 ## SQLite にしてみて分かったこと
 
@@ -75,7 +85,8 @@ infrastructure（Prisma で SQLite を読む）
 | `src/app/` | Next.js の画面。URL を読んで、ユースケースを呼んで、表示するだけ |
 | `src/test/` | テスト用の部品（メモリ上で動くリポジトリ、テストデータ） |
 | `prisma/` | テーブル定義（`schema.prisma`）と、そこから作った SQL（`schema.sql`） |
-| `scripts/` | CSV を取ってくる（`download.sh`）、CSV から SQLite を作る（`import-csv.mts`） |
+| `scripts/` | CSV から SQLite を作る（`import-csv.mts`）、サーバーで動かすデプロイの手順（`deploy.sh`） |
+| `deploy/` | サーバーの設定（systemd・nginx）、AWS 側の定義（`aws/`：IAM ロール・SSM ドキュメント） |
 
 ## テスト
 

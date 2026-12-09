@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{children}</main>
         <footer className="py-6 text-center text-xs text-slate-500">
-          Next.js + Prisma + SQLite + Tailwind CSS ／ GitHub Actions で AWS（EC2）に自動デプロイ（試し2）
+          Next.js + Prisma + SQLite + Tailwind CSS ／ GitHub Actions で AWS（EC2）に自動デプロイ
         </footer>
       </body>
     </html>

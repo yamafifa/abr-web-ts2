@@ -7,7 +7,7 @@
     "Condition": {
       "StringEquals": {
         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-        "token.actions.githubusercontent.com:sub": "repo:yamafifa/abr-web-ts2:ref:refs/heads/main"
+        "token.actions.githubusercontent.com:sub": "repo:yamafifa@111264564/abr-web-ts2@1487010255:ref:refs/heads/main"
       }
     }
   }]

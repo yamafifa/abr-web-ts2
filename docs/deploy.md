@@ -26,7 +26,7 @@ main に push
 | もの | 名前 | 役割 |
 |---|---|---|
 | OIDC プロバイダー | `token.actions.githubusercontent.com` | GitHub の身分証を AWS が信じるための登録。受け取る相手は `sts.amazonaws.com` だけ |
-| IAM ロール | `abr-web-ts2-github-deploy` | GitHub Actions がもらう権限。入れるのは `repo:yamafifa/abr-web-ts2:ref:refs/heads/main` だけ |
+| IAM ロール | `abr-web-ts2-github-deploy` | GitHub Actions がもらう権限。入れるのは `repo:yamafifa@111264564/abr-web-ts2@1487010255:ref:refs/heads/main`（このリポジトリの main）だけ |
 | SSM ドキュメント | `abr-web-ts2-deploy` | サーバーで動かす決まった命令。引数はコミットの SHA（40 桁の 16 進数）だけ |
 | EC2 | `abr-web-ts2`（t3.small、Ubuntu 24.04） | アプリを動かすサーバー。SSH は開けず、SSM だけで操作する |
 
@@ -37,7 +37,10 @@ IAM ロールでできるのは、次の 2 つだけです。
 
 AWS の鍵はリポジトリにも GitHub の Secrets にも置いていません。
 
-中身は [deploy/aws/](../deploy/aws/) にあります（`ACCOUNT_ID`・`INSTANCE_ID` は、自分のものに置き換えて使います）。作ったときのコマンドは次のとおりです。
+- 入れる相手（OIDC トークンの `sub`）は、名前だけでなく番号（ユーザー ID・リポジトリ ID）の入った形です。このリポジトリは GitHub の設定で immutable subject（名前を変えたり、同じ名前で作り直されたりしても、取り違えない形）になっていて、`repo:yamafifa/abr-web-ts2:…` の形で書くと、AWS に入れませんでした（2026-12-09）
+- 自分のリポジトリの形は `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` で確かめられます（`sub_claim_prefix` に出ます）
+
+中身は [deploy/aws/](../deploy/aws/) にあります（`ACCOUNT_ID`・`INSTANCE_ID` は、自分のものに置き換えて使います。ほかのリポジトリで使うときは、`github-deploy-trust.json` の `sub` も、そのリポジトリの `sub_claim_prefix` に置き換えます）。作ったときのコマンドは次のとおりです。
 
 ```bash
 cd deploy/aws

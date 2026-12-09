@@ -4,7 +4,7 @@ import { formatAddress } from "./format";
 
 describe("formatAddress", () => {
   it("市区町村・町字丁目・番号をつなぐ", () => {
-    expect(formatAddress(makeRsdt())).toBe("千代田区 内幸町一丁目 6-1");
+    expect(formatAddress(makeRsdt())).toBe("千代田区 内幸町一丁目 6-1（わざと失敗）");
   });
 
   it("無い項目は飛ばす", () => {

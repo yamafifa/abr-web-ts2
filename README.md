@@ -39,14 +39,15 @@ npm run dev          # http://127.0.0.1:3000
 
 - CSV（約 11 MB の zip）は、自動では取ってきません。デジタル庁のサイトからブラウザで取ってきて、手で置きます。取り方とサーバーへの置き方は [docs/data.md](docs/data.md) にあります
 - abr-batch の `data/` に CSV があれば、`npm run db:import -- ../abr-batch/data/mt_rsdtdsp_rsdt_pref13.csv` で、取り直さずに使えます
-- `npm run db:import -- --limit 1000` のように、件数を絞って作ることもできます
+- `npm run db:import -- --limit 1000 --out data/small.db` のように、件数を絞って別のファイルに作ることもできます（`--out` を書かないと、今の `data/abr.db` と入れ替わります）
+- 取り込みに失敗したときは、前の `data/abr.db` がそのまま残ります
 - DB のファイルの場所は `.env` の `DATABASE_URL` で変えられます（書かなければ `file:./data/abr.db`）
 - 手元の PC からだけ開けるように、`127.0.0.1` で待ち受けます
 - 起動と停止の詳しいやり方は [docs/start-stop.md](docs/start-stop.md) にあります
 
 ## 自動デプロイ（CD）
 
-main に push すると、GitHub Actions がテストを動かし、通ったときだけ AWS の EC2 に自動で出します。
+main に push すると、GitHub Actions が検査（lint・型・テスト・ビルド）を動かし、通ったときだけ AWS の EC2 に自動で出します。
 
 - GitHub Actions から AWS へは OIDC で入ります（15 分で切れる一時的な鍵をもらう。AWS の鍵はどこにも置いていません）
 - EC2 には SSM で「このコミットを出して」と頼み、サーバーの中で [scripts/deploy.sh](scripts/deploy.sh)（`npm ci` → `npm run build` → 動かし直す）が動きます
@@ -79,7 +80,7 @@ infrastructure（Prisma で SQLite を読む）
 |---|---|
 | `src/domain/rsdt/` | 住居の型（`rsdt.ts`）、主キー（`rsdt-key.ts`）、リポジトリのインターフェース（`rsdt-repository.ts`） |
 | `src/application/rsdt/` | ユースケース：`SearchRsdt`（ページ番号の補正もここ） |
-| `src/infrastructure/` | Prisma の接続、リポジトリの実装（`PrismaRsdtRepository`）、文字をそろえる処理（`rsdt/fold.ts`）、テーブルを作って CSV の行を入れる処理（`sqlite/rsdt-table.ts`） |
+| `src/infrastructure/` | Prisma の接続、リポジトリの実装（`PrismaRsdtRepository`）、文字をそろえる処理（`rsdt/fold.ts`）、テーブルを作って CSV の行を入れる処理（`sqlite/rsdt-table.ts`・`sqlite/import-csv.ts`） |
 | `src/presentation/` | 画面のための変換：URL ⇔ 検索条件、住所の表示形式 |
 | `src/composition-root.ts` | リポジトリとユースケースを組み立てる場所 |
 | `src/app/` | Next.js の画面。URL を読んで、ユースケースを呼んで、表示するだけ |
@@ -92,6 +93,8 @@ infrastructure（Prisma で SQLite を読む）
 
 ```bash
 npm test
+npm run lint
+npm run typecheck   # 型の検査
 ```
 
 - リポジトリのテストは、一時ファイルの SQLite に数件だけ入れて動かします。`data/abr.db` も外の DB も要らないので、GitHub Actions の CI でも全部のテストが動きます

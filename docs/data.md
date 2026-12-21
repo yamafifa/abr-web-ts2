@@ -27,6 +27,10 @@ npm run db:import
 ```
 
 - abr-batch の `data/` に CSV があれば、`npm run db:import -- ../abr-batch/data/mt_rsdtdsp_rsdt_pref13.csv` で、取り直さずに使えます
+- 別のファイル（`data/abr.db.tmp-<番号>`）に作り、うまくいったときだけ `data/abr.db` と入れ替えます。CSV が壊れている・データの行が無い・オプションの書き間違いなどで失敗したら、前の `data/abr.db` がそのまま残ります
+  - 作っている間は、今の DB のほかに、最大で DB 3 つ分くらい（約 810 MB）の空き容量が要ります（作りかけのファイル、その控えの `-journal`、最後に詰め直すときの一時ファイル。一時ファイルは `/var/tmp` にできます）
+  - 強制終了（`kill -9` や電源断）のときだけ、作りかけの `data/abr.db.tmp-<番号>`（`-journal` が付いたものも）が残ることがあります。消してかまいません
+- 動いているアプリは、入れ替えたあとも前の DB を開いたままです。動かし直すと新しい DB になります
 - `data/` は `.gitignore` で外しています（SQLite のファイルが約 263 MB で、GitHub の 1 ファイルの上限 100 MB を超えるため）
 
 ## 2. サーバー（EC2）に置く

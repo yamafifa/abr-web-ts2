@@ -2,23 +2,24 @@
 
 # 自動デプロイ（CD）
 
-main に push すると、GitHub Actions がテストを動かし、通ったときだけ AWS の EC2 に自動で出します。
+main に push すると、GitHub Actions が検査（lint・型・テスト・ビルド）を動かし、通ったときだけ AWS の EC2 に自動で出します。
 
 ## 流れ
 
 ```
 main に push
   └ GitHub Actions（.github/workflows/ci.yml）
-      ├ test：npm ci → npm test
+      ├ test：npm ci → lint → 型の検査 → npm test → ビルド
       └ deploy（test が通り、main への push のときだけ）
           1. GitHub の身分証（OIDC トークン）を AWS に見せて、15 分で切れる一時的な鍵をもらう
           2. SSM（AWS からサーバーに命令を送る仕組み）で、EC2 に「このコミットを出して」と頼む
           3. EC2 の中で：そのコミットに切り替える → scripts/deploy.sh（npm ci → build → 動かし直す）
+             動かし直したあと、画面に検索の結果が出るかを見る。DB（data/abr.db）を読めないときも失敗にする
              失敗したら、前に出せたコミットに戻してビルドし直す
           4. 終わるまで待ち、失敗したら job も失敗にする
 ```
 
-- テストが失敗したら、deploy は動きません
+- test のどれか 1 つでも失敗したら、deploy は動きません
 - pull request やほかのブランチへの push では、deploy は動きません
 
 ## AWS 側に用意したもの（リージョン ap-southeast-2）
@@ -87,6 +88,7 @@ aws ssm create-document --region ap-southeast-2 --name abr-web-ts2-deploy --docu
 
 - ビルドはサーバー（t3.small）でするので、1 回に数分かかります。ビルド中と動かし直す間は、画面が遅くなったり、短い間エラーになったりします
 - 失敗したときは、`/var/lib/abr-web-ts2/deployed-commit` に書いてある「前に出せたコミット」に戻してビルドし直します。このファイルが無い（まだ1回も出せていない）ときは戻しません
+- `data/abr.db` が無い・壊れているときは、前のコミットに戻しても直りません。[docs/data.md](data.md) の手順で DB を作り直してから、もう一度デプロイします
 - デプロイのあと、サーバーの `/home/abr/abr-web-ts2` はブランチに乗っていない状態（detached HEAD）になります。手で更新するときは、先に `sudo -u abr git checkout main` をしてから `git pull` します
 - EC2 を止めているときに main に push すると、deploy は失敗します（SSM の命令がサーバーに届かないため）
 - EC2 を止めて起動し直すと、公開 IP が変わります

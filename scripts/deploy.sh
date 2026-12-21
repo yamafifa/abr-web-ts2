@@ -15,15 +15,24 @@ as_abr() {
   sudo -u abr env HOME=/home/abr PATH=/opt/node/bin:/usr/local/bin:/usr/bin:/bin "$@"
 }
 
-# 立ち上がって 200 が返るまで待つ（最大 60 秒）
+# 立ち上がって、検索の結果が出るまで待つ（2 秒おきに 30 回。返事が終わらないときに待ち続けないよう、1 回は 10 秒まで）
+# DB を読めなくても / は 200 を返す（画面の枠を先に送るため）。検索できたときだけ出る「件目」の文字で見分ける
 wait_ready() {
+  local body responded=
   for _ in $(seq 1 30); do
-    if curl -fsS -o /dev/null http://127.0.0.1:3000/; then
-      return 0
+    if body=$(curl -fsS --max-time 10 http://127.0.0.1:3000/); then
+      responded=1
+      if grep -qF '件目' <<<"$body"; then
+        return 0
+      fi
     fi
     sleep 2
   done
-  echo "deploy: アプリが 60 秒たっても応答しません（journalctl -u $SERVICE で確かめる）" >&2
+  if [ -n "$responded" ]; then
+    echo "deploy: 画面は返りますが、検索の結果が出ません。data/abr.db を読めているか確かめてください（作り方は docs/data.md、ログは journalctl -u $SERVICE）" >&2
+  else
+    echo "deploy: アプリが応答しません（journalctl -u $SERVICE で確かめる）" >&2
+  fi
   return 1
 }
 
@@ -45,7 +54,7 @@ main() {
   if build_and_restart; then
     mkdir -p "$(dirname "$STATE_FILE")"
     echo "$target" >"$STATE_FILE"
-    echo "deploy: 完了（http://127.0.0.1:3000/ が 200）"
+    echo "deploy: 完了（http://127.0.0.1:3000/ で検索の結果が出た）"
     return 0
   fi
 

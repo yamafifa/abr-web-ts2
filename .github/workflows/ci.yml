@@ -1,6 +1,6 @@
-# push と pull request のたびに、テスト（npm test）を動かす
+# push と pull request のたびに、lint・型の検査・テスト・ビルドを動かす
 # リポジトリのテストは一時ファイルの SQLite を使うので、DB の準備は要らない
-# main への push でテストが通ったときだけ、EC2 にデプロイする（くわしくは docs/deploy.md）
+# main への push で全部通ったときだけ、EC2 にデプロイする（くわしくは docs/deploy.md）
 name: CI
 on:
   push:
@@ -17,7 +17,10 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci # 部品を入れる（postinstall で prisma generate も動く。.env は無くてよい）
+      - run: npm run lint
+      - run: npm run typecheck
       - run: npm test
+      - run: npm run build # DB は開かないので、data/abr.db は要らない
 
   deploy:
     needs: test

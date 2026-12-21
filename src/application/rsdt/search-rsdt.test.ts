@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { EMPTY_CRITERIA } from "@/domain/rsdt/rsdt-repository";
 import { InMemoryRsdtRepository } from "@/test/in-memory-rsdt-repository";
 import { makeRsdt } from "@/test/rsdt-fixtures";
@@ -38,6 +38,21 @@ describe("SearchRsdt", () => {
   it("0 件でもページ数は 1", async () => {
     const r = await search(new InMemoryRsdtRepository()).execute({ criteria: EMPTY_CRITERIA, page: 1, perPage: 10 });
     expect(r).toEqual({ rows: [], total: 0, page: 1, totalPages: 1 });
+  });
+
+  it("0 件なら一覧を読みに行かず、後ろのページを指定されても 1 ページ目にする", async () => {
+    const repo = new InMemoryRsdtRepository();
+    const findMany = vi.spyOn(repo, "findMany");
+    const r = await search(repo).execute({ criteria: EMPTY_CRITERIA, page: 999, perPage: 10 });
+    expect(r).toEqual({ rows: [], total: 0, page: 1, totalPages: 1 });
+    expect(findMany).not.toHaveBeenCalled();
+  });
+
+  it("1 件以上なら一覧を 1 回だけ読む", async () => {
+    const repo = new InMemoryRsdtRepository(rows);
+    const findMany = vi.spyOn(repo, "findMany");
+    await search(repo).execute({ criteria: EMPTY_CRITERIA, page: 1, perPage: 10 });
+    expect(findMany).toHaveBeenCalledTimes(1);
   });
 
   it("検索条件をリポジトリに渡す", async () => {

@@ -7,6 +7,7 @@
     "build": "TZ=Asia/Tokyo next build",
     "start": "TZ=Asia/Tokyo next start -H 127.0.0.1",
     "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
     "postinstall": "prisma generate",
     "prisma:generate": "prisma generate",
     "test": "TZ=Asia/Tokyo vitest run",

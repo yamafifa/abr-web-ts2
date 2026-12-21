@@ -43,6 +43,7 @@ async function SearchResults({ searchParams }: Pick<PageProps<"/">, "searchParam
           <p className="text-slate-400">
             <span className="font-mono text-lg font-semibold text-white">{total.toLocaleString()}</span> 件
           </p>
+          {/* 「件目」は、scripts/deploy.sh が「DB を読めた」目印に使う。変えるときは一緒に直す */}
           <p className="font-mono text-xs text-slate-500">
             {from.toLocaleString()}–{to.toLocaleString()} 件目 ／ {page.toLocaleString()} / {totalPages.toLocaleString()} ページ
           </p>
